@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kingdoms & Knights — Interactive Realms (130 Knights)</title>
+<style>
+  :root{
+    --sky1: #eaf6ff;
+    --sky2: #dbefff;
+    --muted: #234f59;
+    --glass: rgba(255,255,255,0.80);
+    --soft-shadow: 0 10px 30px rgba(16,24,40,0.06);
+    --tooltip-bg: rgba(3,40,58,0.98);
+    --tooltip-color: #e6fbff;
+    --focus-bg: rgba(2,12,20,0.95);
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",Roboto,Arial;color:var(--muted);background:linear-gradient(180deg,var(--sky1) 0%, var(--sky2) 60%, #f8fbff 100%);-webkit-font-smoothing:antialiased;overflow:auto;}
+  body::before{
+    content:"";position:fixed;inset:-8% -8% auto -8%;height:45vh;background:
+      radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(255,255,255,0.6) 40%, transparent 60%),
+      radial-gradient(closest-side, rgba(255,255,255,0.8), rgba(255,255,255,0.5) 30%, transparent 60%);
+    filter: blur(28px);opacity:0.9;z-index:0;pointer-events:none;
+  }
+
+  /* Top emblem */
+  .topbar{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:220;
+    display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:40px;background:var(--glass);box-shadow:var(--soft-shadow);
+  }
+  .topbar svg{width:52px;height:52px;display:block}
+  .toyota-text{font-weight:800;color:var(--muted);letter-spacing:0.4px}
+
+  /* Stage */
+  .stage{min-height:56vh;display:flex;align-items:center;justify-content:center;padding:110px 20px 40px 20px;z-index:20;position:relative}
+  .card{width:min(1000px,94%);background:linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.88));border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(45,60,80,0.06);border:1px solid rgba(16,24,40,0.04)}
+  h1{margin:0;font-size:22px;color:#103141}
+  p.lead{margin:8px 0 0 0;color:#244656}
+
+  /* pets */
+  .animals{display:flex;gap:18px;justify-content:center;margin-top:16px}
+  .pet{width:92px;height:92px;border-radius:14px;display:grid;place-items:center;font-size:48px;background:linear-gradient(180deg, #fff, #fbfdff);box-shadow:0 10px 30px rgba(16,24,40,0.06);position:relative}
+  .pet .spark{position:absolute;width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:linear-gradient(45deg,#ffd166,#ffb703);opacity:.95;filter:blur(.6px)}
+  .pet .s1{top:8px;left:8px;animation:glint 2.4s infinite}
+  .pet .s2{top:12px;right:10px;animation:glint 2.6s .4s infinite}
+  .pet .s3{bottom:12px;left:22px;animation:glint 2.2s .9s infinite}
+  @keyframes glint{0%{opacity:0;transform:scale(.3) rotate(45deg)}40%{opacity:1;transform:scale(1) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
+
+  /* sky + meteor */
+  .sky{position:fixed;inset:0;z-index:10;pointer-events:auto}
+  .meteor{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff9d9 0%, #ff9a5b 40%, #ff3b3b 100%);box-shadow:0 0 18px rgba(255,120,60,0.9),0 0 44px rgba(255,90,60,0.5);display:none;z-index:260;pointer-events:none}
+  .meteor .trail{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:180px;height:6px;background:linear-gradient(90deg,rgba(255,255,255,0.6),rgba(255,160,100,0.2),transparent);filter:blur(6px)}
+  .impact{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle, rgba(255,230,180,0.6) 0%, rgba(255,230,180,0.12) 40%, transparent 70%);transform:translate(-50%,-50%) scale(0.01);opacity:0;z-index:259;pointer-events:none}
+
+  /* kingdoms row */
+  .kingdom-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 20px 6px 20px;position:relative;z-index:60}
+  .kingdom-btn{padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(16,24,40,0.06);color:var(--muted);font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+  .kingdom-btn:focus{outline:3px solid rgba(34,139,230,0.16);outline-offset:4px}
+  .kingdom-btn .focus-small{margin-left:6px;font-size:12px;padding:6px;border-radius:6px;background:rgba(16,24,40,0.04);cursor:pointer}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:8px 16px 18px 16px;z-index:60}
+  .legend-item{display:flex;gap:8px;align-items:center;font-weight:800;color:#244656;cursor:pointer;user-select:none;padding:6px 10px;border-radius:10px}
+  .legend-item:focus{outline:3px solid rgba(34,139,230,0.14);outline-offset:4px}
+  .legend-item.active{background:rgba(34,139,230,0.06);border-radius:10px}
+  .dot{width:14px;height:14px;border-radius:50%;box-shadow:0 4px 14px rgba(16,24,40,0.06);border:2px solid rgba(255,255,255,0.8)}
+  .legend-item .focus-icon{margin-left:8px;background:rgba(16,24,40,0.04);padding:4px;border-radius:6px;font-size:12px;cursor:pointer}
+
+  /* knights area: grouped blocks */
+  .knight-area{max-width:1200px;margin:6px auto 160px auto;padding:12px 18px 60px 18px;box-sizing:border-box;z-index:40}
+  .group{margin:8px 0 22px 0;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.55));box-shadow:0 8px 30px rgba(16,24,40,0.04);border:1px solid rgba(16,24,40,0.03)}
+  .group.hidden{display:none}
+  .group-title{font-weight:900;color:#12303f;margin:0 0 10px 0;display:flex;align-items:center;gap:10px}
+  .knight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:8px;align-items:center}
+  .emoji-knight{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border-radius:8px;background:rgba(255,255,255,0.95);box-shadow:0 6px 18px rgba(16,24,40,0.04);border:1px solid rgba(16,24,40,0.04);height:56px;transition:transform .12s}
+  .emoji-knight:focus{outline:3px solid rgba(34,139,230,0.12);z-index:80}
+  .emoji-knight:hover{transform:translateY(-4px)}
+  .knight-emoji{font-size:20px;filter:drop-shadow(0 6px 8px rgba(16,24,40,0.06))}
+  .knight-label{font-size:11px;color:#234f59;margin-top:6px;font-weight:800}
+
+  /* glow variants */
+  .glow-red .knight-emoji{box-shadow:0 6px 18px rgba(255,92,92,0.18)}
+  .glow-blue .knight-emoji{box-shadow:0 6px 18px rgba(80,140,255,0.18)}
+  .glow-green .knight-emoji{box-shadow:0 6px 18px rgba(86,196,137,0.18)}
+  .glow-purple .knight-emoji{box-shadow:0 6px 18px rgba(179,123,255,0.18)}
+  .glow-orange .knight-emoji{box-shadow:0 6px 18px rgba(255,156,76,0.18)}
+  .glow-gold .knight-emoji{box-shadow:0 6px 18px rgba(255,203,87,0.18)}
+  .glow-brown .knight-emoji{box-shadow:0 6px 18px rgba(150,100,60,0.14)}
+  .glow-white .knight-emoji{box-shadow:0 6px 18px rgba(220,220,220,0.18)}
+  .glow-dark .knight-emoji{box-shadow:0 6px 18px rgba(40,40,40,0.14)}
+  .glow-rainbow .knight-emoji{box-shadow:0 6px 20px rgba(255,180,220,0.12)}
+
+  /* styled tooltip */
+  .tooltip {
+    position:fixed;pointer-events:none;z-index:9999;
+    background:var(--tooltip-bg);color:var(--tooltip-color);
+    padding:8px 10px;border-radius:8px;font-weight:800;font-size:13px;
+    box-shadow:0 10px 30px rgba(2,8,12,0.45);
+    transform-origin:bottom center;opacity:0;transition:opacity .12s,transform .12s;
+    white-space:nowrap;border:1px solid rgba(255,255,255,0.04);
+  }
+  .tooltip.show{opacity:1;transform:translateY(-8px) scale(1)}
+  .tooltip::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;border-width:6px;border-style:solid;
+    border-color:var(--tooltip-bg) transparent transparent transparent;
+  }
+
+  /* fullscreen focus view */
+  .focus-overlay{position:fixed;inset:0;background:var(--focus-bg);display:none;align-items:center;justify-content:center;z-index:1000;padding:24px;overflow:auto}
+  .focus-overlay.show{display:flex}
+  .focus-pane{max-width:1200px;width:100%;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:18px;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.02)}
+  .focus-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .focus-title{font-size:20px;font-weight:900}
+  .return-btn{background:#fff;padding:8px 12px;border-radius:10px;color:#12303f;font-weight:900;cursor:pointer;border:0}
+  .focus-knight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:16px;margin-top:12px}
+  .focus-knight{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);backdrop-filter:blur(6px);min-height:120px}
+  .focus-knight .kn-emoji{font-size:48px;margin-bottom:10px}
+  .focus-note{opacity:0.9;margin-top:8px;font-weight:700}
+
+  /* small screens */
+  @media (max-width:640px){
+    .kingdom-btn{font-size:13px;padding:8px 10px}
+    .knight-row{grid-template-columns:repeat(auto-fit,minmax(36px,1fr))}
+    .knight-emoji{font-size:18px}
+    .focus-knight-row{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top emblem -->
+  <div class="topbar" title="Click to shimmer and call a small meteor">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs>
+      <g transform="translate(10,10) scale(.9)"><ellipse cx="50" cy="50" rx="34" ry="20" fill="none" stroke="url(#g)" stroke-width="6"/><ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(-18 50 50)"/><ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(18 50 50)"/></g>
+    </svg>
+    <div class="toyota-text">TOYOTA — gentle speed</div>
+  </div>
+
+  <!-- Main stage -->
+  <div class="stage" role="main">
+    <div class="card" role="region" aria-label="Blessing message">
+      <h1>Hoping Azamat Dzholbunov, Adilet, Ta Tung Dương, Hiệp Hoàng Nghĩa, Kylian Mbappé — brighter than the dawn</h1>
+      <p class="lead">May playful wonder, kindness and blessings visit you often ✨</p>
+
+      <div class="animals">
+        <div class="pet cat" title="Magical Cat">🐱<div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div></div>
+        <div class="pet dog" title="Magical Dog">🐶<div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div></div>
+      </div>
+
+      <p style="margin-top:14px;color:#37606a">Click the sky to call a meteor — it streaks across and creates a soft, magical impact.</p>
+    </div>
+  </div>
+
+  <!-- interactive sky -->
+  <div class="sky" id="sky" title="Click to summon a meteor"></div>
+  <div class="meteor" id="meteor"><div class="trail"></div></div>
+  <div class="impact" id="impact"></div>
+
+  <!-- Kingdom buttons -->
+  <nav class="kingdom-row" aria-label="Kingdom navigation" id="kingdomRow"></nav>
+
+  <!-- Legend (clickable toggles + local focus icon) -->
+  <div class="legend" role="list" aria-label="Legend — click to toggle kingdoms" id="legend"></div>
+
+  <!-- Knights area (groups will be generated by JS) -->
+  <section class="knight-area" aria-label="Knights grouped by kingdom" id="knightArea"></section>
+
+  <!-- tooltip -->
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- fullscreen focus overlay -->
+  <div id="focusOverlay" class="focus-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="focus-pane" role="document">
+      <div class="focus-header">
+        <div>
+          <div class="focus-title" id="focusTitle">Kingdom</div>
+          <div style="font-size:13px;opacity:0.9" id="focusDesc">Description</div>
+        </div>
+        <div>
+          <button id="returnBtn" class="return-btn">Return to Realms</button>
+        </div>
+      </div>
+      <div class="focus-knight-row" id="focusKnights"></div>
+    </div>
+  </div>
+
+<script>
+/* ===== Data: 13 kingdoms (order matters) ===== */
+const kingdoms = [
+  { id: 'Ali Akram', class:'glow-red', hex:'#ff6b6b', desc:'Ali Akram’s Kingdom — realm of warmth and kindness.' },
+  { id: 'Nhi Linh', class:'glow-blue', hex:'#4d9bff', desc:'Nhi Linh’s Kingdom — soft breezes and golden laughter.' },
+  { id: 'Aittaty Kyzybek', class:'glow-green', hex:'#36c77b', desc:'Aittaty Kyzybek’s Kingdom — mountains of hope.' },
+  { id: 'Ta Thu Hau', class:'glow-purple', hex:'#b084ff', desc:'Ta Thu Hau’s Kingdom — peaceful gardens and bright ideas.' },
+  { id: 'Dang Sinh Toan', class:'glow-orange', hex:'#ff9a4a', desc:'Dang Sinh Toan’s Kingdom — strength and joy together.' },
+  { id: 'Tsevelsuren', class:'glow-gold', hex:'#ffd54a', desc:'Tsevelsuren’s Kingdom — proud hills and bright dawns.' },
+  { id: 'Kangaroo', class:'glow-brown', hex:'#b07a4a', desc:'Kangaroo Kingdom — bouncy meadows and kind hearts.' },
+  { id: 'Khangai Shirchin', class:'glow-white', hex:'#eef0f3', desc:'Khangai Shirchin’s Kingdom — wide steppe winds and stories.' },
+  { id: 'Bat Erdene', class:'glow-dark', hex:'#6d6d6d', desc:'Bat Erdene’s Kingdom — steadfast hearts and bright banners.' },
+  { id: 'Kindergarten Garden', class:'glow-rainbow', hex:'rainbow', desc:'Kindergarten Garden — ten playful kindergartens with laughter.' },
+  { id: 'Nguyen Dinh Huy', class:'glow-red', hex:'#ff7b7b', desc:'Nguyen Dinh Huy’s Kingdom — bright hope and laughter.' },
+  { id: 'Nguyễn Tùng Quan', class:'glow-blue', hex:'#6fb3ff', desc:'Nguyễn Tùng Quan’s Kingdom — calm seas and warm tea.' },
+  { id: 'Nguyen Thao Nguyen', class:'glow-green', hex:'#52d390', desc:'Nguyen Thao Nguyen’s Kingdom — gentle forests and songs.' }
+];
+
+/* ===== Build UI: kingdom buttons, legend, knight groups (10 knights each => 130 knights) ===== */
+const kingdomRow = document.getElementById('kingdomRow');
+const legend = document.getElementById('legend');
+const knightArea = document.getElementById('knightArea');
+
+kingdoms.forEach((k, idx) => {
+  // kingdom button (opens focus view)
+  const btn = document.createElement('button');
+  btn.className = 'kingdom-btn';
+  btn.dataset.idx = idx;
+  btn.innerHTML = `<span style="width:28px;height:28px;border-radius:8px;display:inline-block;background:${k.hex === 'rainbow' ? 'linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6)' : k.hex};border:1px solid rgba(0,0,0,0.06)"></span> ${k.id} <span class="focus-small" title="Focus view">Focus</span>`;
+  btn.addEventListener('click', ()=> openFocus(idx));
+  kingdomRow.appendChild(btn);
+
+  // legend item (toggle) with small focus icon
+  const li = document.createElement('div');
+  li.className = 'legend-item';
+  li.tabIndex = 0;
+  li.dataset.idx = idx;
+  li.innerHTML = `<span class="dot" style="background:${k.hex === 'rainbow' ? 'linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6)' : k.hex};border-color:#fff"></span> ${k.id} <span class="focus-icon" title="Focus">🔍</span>`;
+  legend.appendChild(li);
+
+  // legend toggle click
+  li.addEventListener('click', (e)=>{
+    // if user clicked the small focus icon, open focus instead
+    if (e.target.closest('.focus-icon')) { openFocus(idx); return; }
+    toggleGroupVisibility(idx);
+  });
+  li.addEventListener('keyup', (e)=> { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); toggleGroupVisibility(idx);} });
+  // focus icon keyboard
+  li.querySelector('.focus-icon').addEventListener('click', ()=> openFocus(idx));
+
+  // kingdom group (10 knights)
+  const group = document.createElement('div');
+  group.className = 'group';
+  group.dataset.groupIdx = idx;
+  const title = document.createElement('div');
+  title.className = 'group-title';
+  const dot = document.createElement('span');
+  dot.style.display='inline-block'; dot.style.width='12px'; dot.style.height='12px'; dot.style.borderRadius='50%';
+  dot.style.background = (k.hex === 'rainbow') ? 'linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6)' : k.hex;
+  dot.style.border = '1px solid rgba(0,0,0,0.06)';
+  title.appendChild(dot);
+  const ttxt = document.createElement('div'); ttxt.textContent = k.id + ' — knights';
+  title.appendChild(ttxt);
+  group.appendChild(title);
+
+  const row = document.createElement('div');
+  row.className = 'knight-row';
+  for (let i=1;i<=10;i++){
+    const n = document.createElement('div');
+    n.className = 'emoji-knight ' + k.class;
+    n.tabIndex = 0;
+    n.dataset.kingdomIdx = idx;
+    const e = document.createElement('div'); e.className = 'knight-emoji'; e.textContent = '🛡️';
+    const lbl = document.createElement('div'); lbl.className = 'knight-label'; lbl.textContent = 'K' + ((idx*10) + i);
+    n.dataset.tooltip = `Knight K${(idx*10)+i} — Protector of ${k.id}`;
+    n.setAttribute('aria-label', n.dataset.tooltip);
+    n.appendChild(e); n.appendChild(lbl);
+    row.appendChild(n);
+  }
+  group.appendChild(row);
+  knightArea.appendChild(group);
+});
+
+/* ===== Legend toggle logic (multi-toggle) ===== */
+const legendItems = Array.from(document.querySelectorAll('.legend-item'));
+function toggleGroupVisibility(idx){
+  const group = document.querySelector(`.group[data-group-idx="${idx}"]`);
+  if(!group) return;
+  const currentlyHidden = group.classList.contains('hidden');
+  group.classList.toggle('hidden', !currentlyHidden ? true : false); // toggle
+  // mark legend active class
+  const item = legendItems.find(li=>Number(li.dataset.idx)===idx);
+  if(item) item.classList.toggle('active', !currentlyHidden ? false : true);
+}
+
+/* Utility to show all / hide all if needed */
+function showAllGroups(){ document.querySelectorAll('.group').forEach(g=>g.classList.remove('hidden')); legendItems.forEach(li=>li.classList.remove('active')); }
+function hideAllGroups(){ document.querySelectorAll('.group').forEach(g=>g.classList.add('hidden')); legendItems.forEach(li=>li.classList.remove('active')); }
+
+/* ===== Tooltip (styled speech-bubble) ===== */
+const tooltip = document.getElementById('tooltip');
+function showTooltipFor(element){
+  const text = element.dataset.tooltip || element.getAttribute('aria-label') || '';
+  if(!text) return;
+  tooltip.textContent = text;
+  tooltip.setAttribute('aria-hidden','false');
+  tooltip.classList.add('show');
+  // position above the element
+  const rect = element.getBoundingClientRect();
+  // temporarily make tooltip visible to compute size
+  tooltip.style.left = '-9999px'; tooltip.style.top = '-9999px';
+  requestAnimationFrame(()=>{
+    const ttRect = tooltip.getBoundingClientRect();
+    const centerX = rect.left + rect.width/2;
+    let left = centerX - ttRect.width/2;
+    if (left < 8) left = 8;
+    if (left + ttRect.width > window.innerWidth - 8) left = window.innerWidth - ttRect.width - 8;
+    const top = rect.top - ttRect.height - 12;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = Math.max(12, top) + 'px';
+  });
+}
+function hideTooltip(){ tooltip.classList.remove('show'); tooltip.setAttribute('aria-hidden','true'); }
+
+/* tooltip triggers: hover/focus & mobile tap */
+document.addEventListener('mouseover', (e)=>{ const k = e.target.closest('.emoji-knight'); if(k) showTooltipFor(k); });
+document.addEventListener('mouseout', (e)=>{ const k = e.target.closest('.emoji-knight'); if(k) hideTooltip(); });
+document.addEventListener('focusin', (e)=>{ const k = e.target.closest('.emoji-knight'); if(k) showTooltipFor(k); });
+document.addEventListener('focusout', (e)=>{ const k = e.target.closest('.emoji-knight'); if(k) hideTooltip(); });
+document.addEventListener('click', (e)=>{ const k = e.target.closest('.emoji-knight'); if(k){ showTooltipFor(k); setTimeout(hideTooltip, 2200); } });
+
+/* ===== Focus (fullscreen) view: show one kingdom with enlarged knights ===== */
+const focusOverlay = document.getElementById('focusOverlay');
+const focusTitle = document.getElementById('focusTitle');
+const focusDesc = document.getElementById('focusDesc');
+const focusKnights = document.getElementById('focusKnights');
+const returnBtn = document.getElementById('returnBtn');
+
+function openFocus(idx){
+  const k = kingdoms[idx];
+  if(!k) return;
+  focusTitle.textContent = `${k.id} — Focus`;
+  focusDesc.textContent = k.desc;
+  focusKnights.innerHTML = '';
+  // create 10 enlarged knights
+  for (let i=1;i<=10;i++){
+    const fk = document.createElement('div');
+    fk.className = 'focus-knight ' + k.class;
+    const em = document.createElement('div'); em.className = 'kn-emoji'; em.textContent = '🛡️';
+    const label = document.createElement('div'); label.className = 'focus-note'; label.textContent = `Knight K${(idx*10)+i}`;
+    fk.appendChild(em); fk.appendChild(label);
+    focusKnights.appendChild(fk);
+  }
+  // show overlay
+  focusOverlay.classList.add('show');
+  focusOverlay.setAttribute('aria-hidden','false');
+  // trap focus on overlay: focus return button
+  returnBtn.focus();
+}
+
+function closeFocus(){
+  focusOverlay.classList.remove('show');
+  focusOverlay.setAttribute('aria-hidden','true');
+  // clear focusKnights
+  focusKnights.innerHTML = '';
+}
+
+/* return button handlers */
+returnBtn.addEventListener('click', ()=> closeFocus());
+window.addEventListener('keydown', (e)=> { if(e.key==='Escape'){ closeFocus(); hideTooltip(); } });
+
+/* allow clicking focused overlay background to close */
+focusOverlay.addEventListener('click', (ev)=>{ if(ev.target === focusOverlay) closeFocus(); });
+
+/* ===== Meteor (gentle) ===== */
+const sky = document.getElementById('sky');
+const meteor = document.getElementById('meteor');
+const impact = document.getElementById('impact');
+
+function spawnMeteor(opts = {}) {
+  const startX = Math.random()*window.innerWidth*0.6;
+  const startY = -30 - Math.random()*90;
+  const endX = window.innerWidth*(0.15 + Math.random()*0.7);
+  const endY = window.innerHeight*(0.55 + Math.random()*0.25);
+
+  meteor.style.display='block';
+  meteor.style.left = startX + 'px';
+  meteor.style.top = startY + 'px';
+  meteor.style.opacity = '1';
+
+  const duration = opts.duration || (900 + Math.random()*700);
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min(1,(now-start)/duration);
+    const ease = 1 - Math.pow(1 - t, 2);
+    const x = startX + (endX - startX)*ease;
+    const y = startY + (endY - startY)*ease;
+    meteor.style.left = x + 'px';
+    meteor.style.top = y + 'px';
+    meteor.style.transform = 'translate(-50%,-50%) rotate(' + (-25 + ease*25) + 'deg)';
+    if (t<1) requestAnimationFrame(frame);
+    else { explodeAt(endX,endY); meteor.style.opacity='0'; setTimeout(()=>meteor.style.display='none',400); }
+  }
+  requestAnimationFrame(frame);
+}
+function explodeAt(x,y){
+  impact.style.left = x + 'px';
+  impact.style.top = y + 'px';
+  impact.style.transition = 'transform 380ms ease-out, opacity 320ms';
+  impact.style.transform = 'translate(-50%,-50%) scale(1)';
+  impact.style.opacity = '1';
+  setTimeout(()=>{ impact.style.transform = 'translate(-50%,-50%) scale(0.01)'; impact.style.opacity='0'; }, 420);
+}
+sky.addEventListener('click', ()=> spawnMeteor({}));
+document.querySelector('.topbar').addEventListener('click', ()=> { spawnMeteor({duration:800}); document.querySelector('.card').animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:500}); });
+setInterval(()=> spawnMeteor(), 9000 + Math.random()*3000);
+
+/* ===== Accessibility helpers ===== */
+// make legend focusable & respond to keyboard for focus icon & toggle
+document.querySelectorAll('.legend-item').forEach(li=>{
+  const idx = Number(li.dataset.idx);
+  const focusIcon = li.querySelector('.focus-icon');
+  li.addEventListener('keyup', (e)=> {
+    if(e.key==='Enter' || e.key===' ') { e.preventDefault(); toggleGroupVisibility(idx); }
+    if(e.key==='f' || e.key==='F') openFocus(idx);
+  });
+  if(focusIcon) focusIcon.addEventListener('keyup', (e)=> { if(e.key==='Enter' || e.key===' ') openFocus(idx); });
+});
+
+// clear tooltip & focus on resize
+window.addEventListener('resize', ()=> { hideTooltip(); closeFocus(); });
+
+</script>
+</body>
+</html>

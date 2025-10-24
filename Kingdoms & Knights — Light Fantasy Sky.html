@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kingdoms & Knights — Light Fantasy Sky</title>
+<style>
+  :root{
+    --sky1: #eaf6ff;
+    --sky2: #dbefff;
+    --card-bg: rgba(255,255,255,0.80);
+    --muted: #2b3a4a;
+    --glass: rgba(255,255,255,0.75);
+    --soft-shadow: 0 10px 30px rgba(16,24,40,0.06);
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;color:var(--muted);background:linear-gradient(180deg,var(--sky1) 0%, var(--sky2) 60%, #f8fbff 100%);-webkit-font-smoothing:antialiased;overflow:auto;}
+  /* Subtle clouds */
+  body::before{
+    content:"";position:fixed;inset:-10% -10% auto -10%;height:45vh;background:
+      radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(255,255,255,0.6) 40%, transparent 60%),
+      radial-gradient(closest-side, rgba(255,255,255,0.8), rgba(255,255,255,0.5) 30%, transparent 60%);
+    filter: blur(28px);opacity:0.9;z-index:0;pointer-events:none;
+  }
+
+  /* Top emblem */
+  .topbar{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:80;
+    display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:40px;background:var(--glass);box-shadow:var(--soft-shadow);
+  }
+  .topbar svg{width:52px;height:52px;display:block}
+  .toyota-text{font-weight:800;color:var(--muted);letter-spacing:0.4px}
+
+  /* Center stage */
+  .stage{min-height:56vh;display:flex;align-items:center;justify-content:center;padding:110px 20px 40px 20px;z-index:10;position:relative}
+  .card{width:min(980px,94%);background:linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.88));border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(45,60,80,0.06);border:1px solid rgba(16,24,40,0.04)}
+  h1{margin:0;font-size:22px;color:#103141}
+  p.lead{margin:8px 0 0 0;color:#244656}
+
+  /* pets */
+  .animals{display:flex;gap:18px;justify-content:center;margin-top:16px}
+  .pet{width:92px;height:92px;border-radius:14px;display:grid;place-items:center;font-size:48px;background:linear-gradient(180deg, #fff, #fbfdff);box-shadow:0 10px 30px rgba(16,24,40,0.06);position:relative}
+  .pet .spark{position:absolute;width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:linear-gradient(45deg,#ffd166,#ffb703);opacity:.95;filter:blur(.6px)}
+  .pet .s1{top:8px;left:8px;animation:glint 2.4s infinite}
+  .pet .s2{top:12px;right:10px;animation:glint 2.6s .4s infinite}
+  .pet .s3{bottom:12px;left:22px;animation:glint 2.2s .9s infinite}
+  @keyframes glint{0%{opacity:0;transform:scale(.3) rotate(45deg)}40%{opacity:1;transform:scale(1) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
+
+  /* sky (interactive) */
+  .sky{position:fixed;inset:0;z-index:1;pointer-events:auto}
+  .meteor{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff9d9 0%, #ff9a5b 40%, #ff3b3b 100%);box-shadow:0 0 18px rgba(255,120,60,0.9),0 0 44px rgba(255,90,60,0.5);display:none;z-index:60;pointer-events:none}
+  .meteor .trail{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:180px;height:6px;background:linear-gradient(90deg,rgba(255,255,255,0.6),rgba(255,160,100,0.2),transparent);filter:blur(6px)}
+  .impact{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle, rgba(255,230,180,0.6) 0%, rgba(255,230,180,0.12) 40%, transparent 70%);transform:translate(-50%,-50%) scale(0.01);opacity:0;z-index:59;pointer-events:none}
+
+  /* Kingdom buttons & legend */
+  .kingdom-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 20px 6px 20px;position:relative;z-index:30}
+  .kingdom-btn{padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(16,24,40,0.06);color:var(--muted);font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+  .kingdom-btn:focus{outline:3px solid rgba(34,139,230,0.16);outline-offset:4px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:8px 16px 18px 16px}
+  .legend-item{display:flex;gap:8px;align-items:center;font-weight:700;color:#244656}
+  .dot{width:14px;height:14px;border-radius:50%;box-shadow:0 4px 14px rgba(16,24,40,0.06);border:2px solid rgba(255,255,255,0.8)}
+
+  /* Knights grid — grouped by kingdom */
+  .knight-area{max-width:1200px;margin:6px auto 120px auto;padding:12px 18px 60px 18px;box-sizing:border-box;z-index:20}
+  .group{margin:8px 0 22px 0;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.55));box-shadow:0 8px 30px rgba(16,24,40,0.04);border:1px solid rgba(16,24,40,0.03)}
+  .group-title{font-weight:800;color:#12303f;margin:0 0 10px 0;display:flex;align-items:center;gap:10px}
+  .knight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:8px;align-items:center}
+  .emoji-knight{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border-radius:8px;background:rgba(255,255,255,0.9);box-shadow:0 6px 18px rgba(16,24,40,0.04);border:1px solid rgba(16,24,40,0.04);height:56px;transition:transform .12s}
+  .emoji-knight:hover{transform:translateY(-4px)}
+  .knight-emoji{font-size:20px;filter:drop-shadow(0 6px 8px rgba(16,24,40,0.06))}
+  .knight-label{font-size:11px;color:#234f59;margin-top:6px;font-weight:700}
+
+  /* glow color variants (10 kingdoms) */
+  .glow-red .knight-emoji{box-shadow:0 6px 18px rgba(255,92,92,0.18), 0 0 10px rgba(255,92,92,0.10)}
+  .glow-blue .knight-emoji{box-shadow:0 6px 18px rgba(80,140,255,0.18), 0 0 10px rgba(80,140,255,0.10)}
+  .glow-green .knight-emoji{box-shadow:0 6px 18px rgba(86,196,137,0.18), 0 0 10px rgba(86,196,137,0.08)}
+  .glow-purple .knight-emoji{box-shadow:0 6px 18px rgba(179,123,255,0.18), 0 0 10px rgba(179,123,255,0.08)}
+  .glow-orange .knight-emoji{box-shadow:0 6px 18px rgba(255,156,76,0.18), 0 0 10px rgba(255,156,76,0.08)}
+  .glow-gold .knight-emoji{box-shadow:0 6px 18px rgba(255,203,87,0.18), 0 0 10px rgba(255,203,87,0.08)}
+  .glow-brown .knight-emoji{box-shadow:0 6px 18px rgba(150,100,60,0.14), 0 0 8px rgba(150,100,60,0.06)}
+  .glow-white .knight-emoji{box-shadow:0 6px 18px rgba(220,220,220,0.18), 0 0 10px rgba(220,220,220,0.08)}
+  .glow-dark .knight-emoji{box-shadow:0 6px 18px rgba(40,40,40,0.14), 0 0 8px rgba(40,40,40,0.06)}
+  .glow-rainbow .knight-emoji{box-shadow:0 6px 20px rgba(255,180,220,0.12), 0 0 10px rgba(150,200,255,0.08)}
+
+  /* small screens */
+  @media (max-width:640px){
+    .kingdom-btn{font-size:13px;padding:8px 10px}
+    .knight-row{grid-template-columns:repeat(auto-fit,minmax(36px,1fr))}
+    .knight-emoji{font-size:18px}
+  }
+</style>
+</head>
+<body>
+  <!-- Top emblem -->
+  <div class="topbar" title="Click to shimmer and call a small meteor">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset="1" stop-color="#ffd166"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(10,10) scale(.9)">
+        <ellipse cx="50" cy="50" rx="34" ry="20" fill="none" stroke="url(#g)" stroke-width="6"/>
+        <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(-18 50 50)"/>
+        <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(18 50 50)"/>
+      </g>
+    </svg>
+    <div class="toyota-text">TOYOTA — gentle speed</div>
+  </div>
+
+  <!-- Main stage -->
+  <div class="stage" role="main">
+    <div class="card" role="region" aria-label="Blessing message">
+      <h1>Hoping Azamat Dzholbunov, Adilet, Ta Tung Dương, Hiệp Hoàng Nghĩa, Kylian Mbappé — brighter than the dawn</h1>
+      <p class="lead">May playful wonder, kindness and blessings visit you often ✨</p>
+
+      <div class="animals" aria-hidden="false">
+        <div class="pet cat" title="Magical Cat">🐱
+          <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+        </div>
+        <div class="pet dog" title="Magical Dog">🐶
+          <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+        </div>
+      </div>
+
+      <p style="margin-top:14px;color:#37606a">Click the sky to call a meteor — it streaks across and creates a soft, magical impact.</p>
+    </div>
+  </div>
+
+  <!-- interactive sky -->
+  <div class="sky" id="sky" title="Click to summon a meteor"></div>
+  <div class="meteor" id="meteor"><div class="trail"></div></div>
+  <div class="impact" id="impact"></div>
+
+  <!-- Kingdom buttons -->
+  <nav class="kingdom-row" aria-label="Kingdom navigation">
+    <!-- Buttons are in the same order as the legend/colors below -->
+    <button class="kingdom-btn" id="btn-0"><span style="width:28px;height:28px;border-radius:8px;background:#ff6b6b;display:inline-block"></span> Ali Akram’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-1"><span style="width:28px;height:28px;border-radius:8px;background:#4d9bff;display:inline-block"></span> Nhi Linh’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-2"><span style="width:28px;height:28px;border-radius:8px;background:#36c77b;display:inline-block"></span> Aittaty Kyzybek’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-3"><span style="width:28px;height:28px;border-radius:8px;background:#b084ff;display:inline-block"></span> Ta Thu Hau’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-4"><span style="width:28px;height:28px;border-radius:8px;background:#ff9a4a;display:inline-block"></span> Dang Sinh Toan’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-5"><span style="width:28px;height:28px;border-radius:8px;background:#ffd54a;display:inline-block"></span> Tsevelsuren’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-6"><span style="width:28px;height:28px;border-radius:8px;background:#b07a4a;display:inline-block"></span> Kangaroo Kingdom</button>
+    <button class="kingdom-btn" id="btn-7"><span style="width:28px;height:28px;border-radius:8px;background:#eef0f3;display:inline-block;border:1px solid #d1d7dd"></span> Khangai Shirchin’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-8"><span style="width:28px;height:28px;border-radius:8px;background:#6d6d6d;display:inline-block"></span> Bat Erdene’s Kingdom</button>
+    <button class="kingdom-btn" id="btn-9"><span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6);display:inline-block"></span> Kindergarten Garden</button>
+  </nav>
+
+  <!-- Legend -->
+  <div class="legend" aria-hidden="false" role="list">
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#ff6b6b;border-color:#ffd9d9"></span> Ali Akram — red</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#4d9bff;border-color:#dbeeff"></span> Nhi Linh — blue</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#36c77b;border-color:#dff6ea"></span> Aittaty Kyzybek — green</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#b084ff;border-color:#efe6ff"></span> Ta Thu Hau — purple</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#ff9a4a;border-color:#ffe6d1"></span> Dang Sinh Toan — orange</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#ffd54a;border-color:#fff6d6"></span> Tsevelsuren — gold</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#b07a4a;border-color:#f2e6da"></span> Kangaroo — brown</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#eef0f3;border-color:#ffffff"></span> Khangai Shirchin — white/light</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:#6d6d6d;border-color:#bfbfbf"></span> Bat Erdene — dark</div>
+    <div class="legend-item" role="listitem"><span class="dot" style="background:linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6);border-color:#fff"></span> Kindergarten — pastel rainbow</div>
+  </div>
+
+  <!-- Knights area (10 groups, 10 knights each) -->
+  <section class="knight-area" aria-label="Knights grouped by kingdom">
+    <!-- Groups will be generated by JS -->
+  </section>
+
+  <!-- Kingdom modals -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="pane" role="document">
+      <button class="close" onclick="closeModal()" aria-label="Close">✕</button>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+    </div>
+  </div>
+
+<script>
+  // Data: kingdoms and color classes / hex (order must match buttons above)
+  const kingdoms = [
+    { id: 'Ali Akram', colorClass: 'glow-red', colorHex:'#ff6b6b', desc: 'Ali Akram’s Kingdom — realm of warmth and kindness.' },
+    { id: 'Nhi Linh', colorClass: 'glow-blue', colorHex:'#4d9bff', desc: 'Nhi Linh’s Kingdom — soft breezes and golden laughter.' },
+    { id: 'Aittaty Kyzybek', colorClass: 'glow-green', colorHex:'#36c77b', desc: 'Aittaty Kyzybek’s Kingdom — mountains of hope.' },
+    { id: 'Ta Thu Hau', colorClass: 'glow-purple', colorHex:'#b084ff', desc: 'Ta Thu Hau’s Kingdom — peaceful gardens and bright ideas.' },
+    { id: 'Dang Sinh Toan', colorClass: 'glow-orange', colorHex:'#ff9a4a', desc: 'Dang Sinh Toan’s Kingdom — strength and joy together.' },
+    { id: 'Tsevelsuren', colorClass: 'glow-gold', colorHex:'#ffd54a', desc: 'Tsevelsuren’s Kingdom — proud hills and bright dawns.' },
+    { id: 'Kangaroo', colorClass: 'glow-brown', colorHex:'#b07a4a', desc: 'Kangaroo Kingdom — bouncy meadows and kind hearts.' },
+    { id: 'Khangai Shirchin', colorClass: 'glow-white', colorHex:'#eef0f3', desc: 'Khangai Shirchin’s Kingdom — wide steppe winds and stories.' },
+    { id: 'Bat Erdene', colorClass: 'glow-dark', colorHex:'#6d6d6d', desc: 'Bat Erdene’s Kingdom — steadfast hearts and bright banners.' },
+    { id: 'Kindergarten Garden', colorClass: 'glow-rainbow', colorHex:'rainbow', desc: 'Kindergarten Garden — ten playful kindergartens with laughter.' }
+  ];
+
+  // Generate knight groups (10 per kingdom)
+  const knightArea = document.querySelector('.knight-area');
+  kingdoms.forEach((k, idx) => {
+    const group = document.createElement('div');
+    group.className = 'group';
+    const title = document.createElement('div');
+    title.className = 'group-title';
+    const dot = document.createElement('span');
+    dot.style.display='inline-block'; dot.style.width='12px'; dot.style.height='12px'; dot.style.borderRadius='50%';
+    dot.style.background = k.colorHex==='rainbow' ? 'linear-gradient(45deg,#ffd5f0,#d6f0ff,#fff2c6)' : k.colorHex;
+    dot.style.border = '1px solid rgba(0,0,0,0.06)';
+    title.appendChild(dot);
+    const ttxt = document.createElement('div'); ttxt.textContent = k.id + ' — knights';
+    title.appendChild(ttxt);
+    group.appendChild(title);
+
+    const row = document.createElement('div');
+    row.className = 'knight-row';
+
+    for (let i=1;i<=10;i++){
+      const kn = document.createElement('div');
+      kn.className = 'emoji-knight ' + k.colorClass;
+      // knight emoji (emoji-style, lightweight)
+      const e = document.createElement('div');
+      e.className = 'knight-emoji';
+      e.textContent = '🛡️';
+      // label (small)
+      const lbl = document.createElement('div');
+      lbl.className = 'knight-label';
+      lbl.textContent = 'K' + (idx*10 + i);
+      // tooltip via title for simplicity & accessibility
+      kn.setAttribute('title', 'Knight of ' + k.id + ' — #' + (idx*10 + i));
+      // assemble
+      kn.appendChild(e);
+      kn.appendChild(lbl);
+      row.appendChild(kn);
+    }
+
+    group.appendChild(row);
+    knightArea.appendChild(group);
+  });
+
+  // Modal handling for kingdom buttons
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+
+  function openModal(name, desc){
+    modalTitle.textContent = name;
+    modalDesc.textContent = desc;
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+  }
+  function closeModal(){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+  }
+
+  // Attach button events
+  kingdoms.forEach((k, idx) => {
+    const btn = document.getElementById('btn-' + idx);
+    if (btn){
+      btn.addEventListener('click', ()=> openModal(k.id, k.desc));
+      btn.addEventListener('keyup', (e)=> { if(e.key==='Enter' || e.key===' ') openModal(k.id,k.desc); });
+    }
+  });
+
+  // Sky + meteor animation (gentle)
+  const sky = document.getElementById('sky');
+  const meteor = document.getElementById('meteor');
+  const impact = document.getElementById('impact');
+
+  function spawnMeteor(opts = {}) {
+    const startX = Math.random()*window.innerWidth*0.6;
+    const startY = -30 - Math.random()*90;
+    const endX = window.innerWidth*(0.15 + Math.random()*0.7);
+    const endY = window.innerHeight*(0.55 + Math.random()*0.25);
+
+    meteor.style.display='block';
+    meteor.style.left = startX + 'px';
+    meteor.style.top = startY + 'px';
+    meteor.style.opacity = '1';
+
+    const duration = opts.duration || (900 + Math.random()*700);
+    const start = performance.now();
+    function frame(now){
+      const t = Math.min(1,(now-start)/duration);
+      const ease = 1 - Math.pow(1 - t, 2);
+      const x = startX + (endX - startX)*ease;
+      const y = startY + (endY - startY)*ease;
+      meteor.style.left = x + 'px';
+      meteor.style.top = y + 'px';
+      meteor.style.transform = 'translate(-50%,-50%) rotate(' + (-25 + ease*25) + 'deg)';
+      if (t<1) requestAnimationFrame(frame);
+      else { explodeAt(endX,endY); meteor.style.opacity='0'; setTimeout(()=>meteor.style.display='none',400); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function explodeAt(x,y){
+    impact.style.left = x + 'px';
+    impact.style.top = y + 'px';
+    impact.style.transition = 'transform 380ms ease-out, opacity 320ms';
+    impact.style.transform = 'translate(-50%,-50%) scale(1)';
+    impact.style.opacity = '1';
+    setTimeout(()=>{ impact.style.transform = 'translate(-50%,-50%) scale(0.01)'; impact.style.opacity='0'; }, 420);
+  }
+
+  sky.addEventListener('click', ()=> spawnMeteor({}));
+  // Toyota topbar shimmer spawns small meteor too
+  document.querySelector('.topbar').addEventListener('click', ()=> { spawnMeteor({duration:800}); document.querySelector('.card').animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:500}); });
+
+  // Periodic meteors 9-12s (gentle)
+  setInterval(()=> spawnMeteor(), 9000 + Math.random()*3000);
+
+  // close modal on ESC or click outside
+  window.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+  modal.addEventListener('click', (ev)=> { if(ev.target === modal) closeModal(); });
+
+  // Make kingdom-btns keyboard focusable
+  document.querySelectorAll('.kingdom-btn').forEach(b => b.setAttribute('tabindex','0'));
+</script>
+</body>
+</html>

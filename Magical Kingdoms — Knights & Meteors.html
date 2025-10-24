@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Magical Kingdoms — Knights & Meteors</title>
+<style>
+  :root{
+    --bg1: linear-gradient(180deg,#071426 0%, #020615 100%);
+    --glass: rgba(255,255,255,0.04);
+    --card: rgba(255,255,255,0.02);
+    --accent: #ffd166;
+    --gold: #ffcf6b;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;color:#eaf6ff;background:var(--bg1);-webkit-font-smoothing:antialiased;overflow:auto;}
+  .topbar{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:36px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(0,0,0,0.6);
+  }
+  .topbar svg{width:52px;height:52px;display:block}
+  .toyota-text{font-weight:800;letter-spacing:.6px;color:#fff}
+  .stage{min-height:55vh;display:flex;align-items:center;justify-content:center;padding:80px 18px 42px 18px;box-sizing:border-box;}
+  .card{max-width:980px;width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,0.6);text-align:center;border:1px solid rgba(255,255,255,0.03);}
+  h1{margin:0;font-size:26px;line-height:1.05}
+  .lead{opacity:.9;margin-top:8px;color:#dff7ff}
+  .animals{display:flex;gap:18px;justify-content:center;margin-top:18px}
+  .pet{width:96px;height:96px;border-radius:16px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));box-shadow:0 10px 30px rgba(0,0,0,0.45);position:relative;animation:float 4.2s ease-in-out infinite}
+  .pet.dog{animation-delay:1.2s}
+  @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+  .spark{position:absolute;width:12px;height:12px;border-radius:3px;transform:rotate(45deg);background:linear-gradient(45deg,#ffdf7b,#ffd166);filter:blur(.5px);opacity:0.95}
+  .spark.s1{top:8px;left:8px;animation:glint 2.4s infinite}
+  .spark.s2{top:12px;right:10px;animation:glint 2.6s .4s infinite}
+  .spark.s3{bottom:12px;left:22px;animation:glint 2.2s .9s infinite}
+  @keyframes glint{0%{opacity:0;transform:scale(.3) rotate(45deg)}40%{opacity:1;transform:scale(1) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
+
+  /* sky + meteor */
+  .sky{position:fixed;inset:0;z-index:5;cursor:pointer}
+  .meteor{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff6d1 0%, #ff7b3a 40%, #ff2b2b 100%);box-shadow:0 0 16px rgba(255,120,60,0.95),0 0 46px rgba(255,90,60,0.5);display:none;z-index:80;pointer-events:none}
+  .meteor .trail{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:220px;height:8px;background:linear-gradient(90deg,rgba(255,255,255,0.2),rgba(255,120,60,0.12),transparent);filter:blur(8px)}
+  .impact{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle, rgba(255,210,150,0.12) 0%, rgba(255,120,40,0.04) 35%, transparent 60%);transform:translate(-50%,-50%) scale(0.01);opacity:0;z-index:79;pointer-events:none}
+
+  /* bottom kingdoms */
+  .kingdom-row{position:relative;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px 18px 100px 18px;z-index:90}
+  .kingdom-btn{padding:10px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.04);color:#fff;font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+  .kingdom-btn:hover{transform:translateY(-3px);transition:transform .14s ease}
+  .badge{width:36px;height:36;border-radius:8px;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold),#ffb703);color:#3b1f00;font-weight:900;margin-right:10px}
+
+  /* modals */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:200;padding:20px}
+  .modal.show{display:flex}
+  .pane{width:min(880px,96%);background:linear-gradient(180deg,#061223,#021017);border-radius:14px;padding:22px;color:#eafcff;box-shadow:0 30px 120px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.03)}
+  .pane h2{margin:0 0 8px 0}
+  .close{float:right;background:transparent;border:0;color:#ffd;cursor:pointer;font-weight:800}
+
+  /* knights area */
+  .knight-area{max-width:1200px;margin:18px auto 120px auto;padding:12px 18px;box-sizing:border-box}
+  .knight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;align-items:center}
+  .knight{
+    width:48px;height:56px;border-radius:6px;background:linear-gradient(180deg,#e6eef7 0%,#cbdff0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.35);
+    border:2px solid rgba(5,15,30,0.06);
+  }
+  .knight .helmet{
+    width:28px;height:20px;background:linear-gradient(180deg,#9aa9b9,#6d7f8f);border-radius:4px 4px 10px 10px;position:relative;display:block;margin-bottom:4px;box-shadow:inset 0 -3px 6px rgba(0,0,0,0.18)
+  }
+  .knight .visor{
+    width:18px;height:6px;background:linear-gradient(180deg,#2b2f36,#101217);border-radius:3px;margin:0 auto;box-shadow:0 2px 6px rgba(0,0,0,0.25)
+  }
+  .knight .shield{
+    width:28px;height:18px;background:linear-gradient(180deg,#b84e2e,#8a2b20);border-radius:4px;color:#fff;font-size:11px;display:grid;place-items:center;font-weight:800;margin-top:4px;box-shadow:0 4px 10px rgba(0,0,0,0.22)
+  }
+  .knight-caption{font-size:11px;color:rgba(255,255,255,0.75);text-align:center;margin-top:8px}
+
+  /* kindergarten garden small tweaks */
+  .garden{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px}
+  .kinderg{height:90px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#ffd166,#ffb703);color:#1b1b1b;box-shadow:0 10px 30px rgba(0,0,0,0.35)}
+
+  /* responsiveness */
+  @media (max-width:680px){
+    .knight-grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+    .pet{width:80px;height:80px;font-size:38px}
+  }
+</style>
+</head>
+<body>
+  <!-- Top Toyota-like emblem -->
+  <div class="topbar" role="banner" aria-label="Top emblem (click to shimmer)">
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 120 120" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#ffd166" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(10,10) scale(.9)">
+          <ellipse cx="50" cy="50" rx="34" ry="20" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/>
+          <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(-18 50 50)"/>
+          <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(18 50 50)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="toyota-text">TOYOTA — blessings & speed</div>
+  </div>
+
+  <!-- Main stage -->
+  <div class="stage" role="main">
+    <div class="card" role="region" aria-label="Hoping message">
+      <h1>Hoping Azamat Dzholbunov, Adilet, Ta Tung Dương, Hiệp Hoàng Nghĩa, Kylian Mbappé — Happier Than Being Born, Being Alive</h1>
+      <p class="lead">May warmth, laughter and wonder find you always ✨</p>
+
+      <div class="animals" aria-hidden="false">
+        <div class="pet cat" title="Magical Cat">🐱
+          <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+        </div>
+        <div class="pet dog" title="Magical Dog">🐶
+          <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+        </div>
+      </div>
+
+      <p style="margin-top:14px;opacity:0.85;">Click the sky to call a meteor — it will streak across and create a gentle, magical impact. Or wait; it visits every 9–12 seconds.</p>
+    </div>
+  </div>
+
+  <!-- Sky + meteor + impact -->
+  <div class="sky" id="sky" title="Click the sky to make a meteor!"></div>
+  <div class="meteor" id="meteor"><div class="trail"></div></div>
+  <div class="impact" id="impact"></div>
+
+  <!-- Kingdom buttons -->
+  <div class="kingdom-row" role="navigation" aria-label="Kingdoms">
+    <button class="kingdom-btn" id="aliBtn"><span class="badge">A</span>Ali Akram’s Kingdom</button>
+    <button class="kingdom-btn" id="nhiBtn"><span class="badge">N</span>Nhi Linh’s Kingdom</button>
+    <button class="kingdom-btn" id="aitBtn"><span class="badge">K</span>Aittaty Kyzybek’s Kingdom</button>
+    <button class="kingdom-btn" id="hauBtn"><span class="badge">T</span>Ta Thu Hau’s Kingdom</button>
+    <button class="kingdom-btn" id="toanBtn"><span class="badge">D</span>Dang Sinh Toan’s Kingdom</button>
+    <button class="kingdom-btn" id="tseveBtn"><span class="badge">Ts</span>Tsevelsuren’s Kingdom</button>
+    <button class="kingdom-btn" id="kangBtn"><span class="badge">Kg</span>Kangaroo Kingdom</button>
+    <button class="kingdom-btn" id="khangaiBtn"><span class="badge">Ks</span>Khangai Shirchin’s Kingdom</button>
+    <button class="kingdom-btn" id="batBtn"><span class="badge">B</span>Bat Erdene’s Kingdom</button>
+    <button class="kingdom-btn" id="kinderBtn"><span class="badge">🌼</span>Kindergarten Garden</button>
+  </div>
+
+  <!-- Modals for kingdoms -->
+  <div class="modal" id="modalAli"><div class="pane"><button class="close" aria-label="Close" onclick="closeAll()">✕</button><h2>Ali Akram’s Kingdom 👑</h2><p>Welcome to the realm of warmth, kindness, and sparkling meteors.</p></div></div>
+  <div class="modal" id="modalNhi"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Nhi Linh’s Kingdom 🌸</h2><p>Soft breezes, laughter and golden lights guide your way.</p></div></div>
+  <div class="modal" id="modalAit"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Aittaty Kyzybek’s Kingdom 🏔️</h2><p>Mountains sing here, and every sunrise is a crown of hope.</p></div></div>
+  <div class="modal" id="modalHau"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Ta Thu Hau’s Kingdom 🌿</h2><p>Peaceful gardens and bright ideas bloom endlessly.</p></div></div>
+  <div class="modal" id="modalToan"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Dang Sinh Toan’s Kingdom ⚔️</h2><p>Strength, honor and joy rule side by side here.</p></div></div>
+  <div class="modal" id="modalTseve"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Tsevelsuren’s Kingdom 🌄</h2><p>Proud hills, bright dawns, and songs of courage.</p></div></div>
+  <div class="modal" id="modalKang"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Kangaroo Kingdom 🦘</h2><p>Bouncy meadows, kindness in pouches, and joyous hops.</p></div></div>
+  <div class="modal" id="modalKhangai"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Khangai Shirchin’s Kingdom 🗻</h2><p>Wide steppe winds and ancient stories live here.</p></div></div>
+  <div class="modal" id="modalBat"><div class="pane"><button class="close" onclick="closeAll()">✕</button><h2>Bat Erdene’s Kingdom 🛡️</h2><p>Steadfast hearts and bright banners stand tall.</p></div></div>
+
+  <!-- Kindergarten Garden modal -->
+  <div class="modal" id="modalKinder">
+    <div class="pane">
+      <button class="close" onclick="closeAll()">✕</button>
+      <h2>Kindergarten Garden 🌈</h2>
+      <p>Ten kindergartens where every child’s laughter fuels the stars!</p>
+      <div class="garden" aria-label="Ten Kindergartens">
+        <div class="kinderg">Kindergarten 1</div>
+        <div class="kinderg">Kindergarten 2</div>
+        <div class="kinderg">Kindergarten 3</div>
+        <div class="kinderg">Kindergarten 4</div>
+        <div class="kinderg">Kindergarten 5</div>
+        <div class="kinderg">Kindergarten 6</div>
+        <div class="kinderg">Kindergarten 7</div>
+        <div class="kinderg">Kindergarten 8</div>
+        <div class="kinderg">Kindergarten 9</div>
+        <div class="kinderg">Kindergarten 10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knights (100 stationary) -->
+  <section class="knight-area" aria-label="Knights Guard">
+    <div style="color:#cfeaff;font-weight:800;margin:6px 0 12px 0;text-align:center">One hundred knights stand guard ⚔️</div>
+    <div class="knight-grid" id="knightGrid" aria-hidden="false"></div>
+  </section>
+
+<script>
+  // Meteor logic (same as before, simple and fun)
+  const sky = document.getElementById('sky');
+  const meteor = document.getElementById('meteor');
+  const impact = document.getElementById('impact');
+
+  function spawnMeteor(options = {}) {
+    const startX = Math.random() * window.innerWidth * 0.6;
+    const startY = -30 - Math.random() * 120;
+    const endX = window.innerWidth * (0.1 + Math.random() * 0.8);
+    const endY = window.innerHeight * (0.6 + Math.random() * 0.25);
+
+    meteor.style.display = 'block';
+    meteor.style.left = startX + 'px';
+    meteor.style.top = startY + 'px';
+    meteor.style.transform = 'translate(-50%,-50%) rotate(-25deg)';
+
+    const duration = options.duration || (1100 + Math.random() * 900);
+    const start = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const ease = 1 - (1 - t) * (1 - t);
+      const curX = startX + (endX - startX) * ease;
+      const curY = startY + (endY - startY) * ease;
+      meteor.style.left = curX + 'px';
+      meteor.style.top = curY + 'px';
+      meteor.style.transform = 'translate(-50%,-50%) rotate(' + (-25 + ease * 20) + 'deg)';
+
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        explodeAt(endX, endY);
+        meteor.style.opacity = '0';
+        setTimeout(() => meteor.style.display = 'none', 400);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function explodeAt(x, y) {
+    impact.style.left = x + 'px';
+    impact.style.top = y + 'px';
+    impact.style.transition = 'transform 420ms cubic-bezier(.2,.9,.2,1), opacity 320ms';
+    impact.style.transform = 'translate(-50%,-50%) scale(1)';
+    impact.style.opacity = '1';
+
+    setTimeout(() => {
+      impact.style.transform = 'translate(-50%,-50%) scale(0.01)';
+      impact.style.opacity = '0';
+    }, 420);
+  }
+
+  sky.addEventListener('click', () => {
+    spawnMeteor({ duration: 700 + Math.random() * 900 });
+  });
+
+  // Periodic meteors 9-12s
+  setInterval(() => spawnMeteor(), 9000 + Math.random() * 3000);
+
+  // Kingdom modal helpers
+  function closeAll() {
+    document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+  }
+  function open(id) {
+    closeAll();
+    document.getElementById(id).classList.add('show');
+  }
+  document.getElementById('aliBtn').onclick = () => open('modalAli');
+  document.getElementById('nhiBtn').onclick = () => open('modalNhi');
+  document.getElementById('aitBtn').onclick = () => open('modalAit');
+  document.getElementById('hauBtn').onclick = () => open('modalHau');
+  document.getElementById('toanBtn').onclick = () => open('modalToan');
+  document.getElementById('tseveBtn').onclick = () => open('modalTseve');
+  document.getElementById('kangBtn').onclick = () => open('modalKang');
+  document.getElementById('khangaiBtn').onclick = () => open('modalKhangai');
+  document.getElementById('batBtn').onclick = () => open('modalBat');
+  document.getElementById('kinderBtn').onclick = () => open('modalKinder');
+
+  // Toyota emblem click shimmer + spawn small meteor
+  document.querySelector('.topbar').addEventListener('click', () => {
+    document.querySelector('.card').animate([
+      { filter: 'brightness(1)' },
+      { filter: 'brightness(1.12) drop-shadow(0 10px 40px rgba(255,210,110,0.06))' },
+      { filter: 'brightness(1)' }
+    ], { duration: 700, easing: 'ease-out' });
+    spawnMeteor({ duration: 900 });
+  });
+
+  // ESC to close modals
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+    if (e.key === 'm' || e.key === 'M') spawnMeteor();
+  });
+
+  // Generate 100 stationary medieval knights (helmet + shield)
+  const knightGrid = document.getElementById('knightGrid');
+  for (let i = 1; i <= 100; i++) {
+    const k = document.createElement('div');
+    k.className = 'knight';
+    k.setAttribute('title', 'Knight #' + i);
+    // helmet
+    const helm = document.createElement('div');
+    helm.className = 'helmet';
+    const visor = document.createElement('div');
+    visor.className = 'visor';
+    helm.appendChild(visor);
+    // shield with crest number (small)
+    const shield = document.createElement('div');
+    shield.className = 'shield';
+    shield.textContent = i; // crest number
+    k.appendChild(helm);
+    k.appendChild(shield);
+    knightGrid.appendChild(k);
+  }
+
+  // Accessibility: focusable kingdom buttons
+  document.querySelectorAll('.kingdom-btn').forEach(b => b.setAttribute('tabindex', '0'));
+</script>
+</body>
+</html>

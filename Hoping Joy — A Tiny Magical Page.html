@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hoping Joy — A Tiny Magical Page</title>
+<style>
+  :root{
+    --bg1: linear-gradient(180deg,#0f172a 0%, #05203a 45%, #071b2b 100%);
+    --glass: rgba(255,255,255,0.06);
+    --accent: #ffd166;
+    --soft: rgba(255,255,255,0.06);
+    --neon: rgba(130, 255, 210, 0.12);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg1);
+    color: #e6f0ff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow:hidden;
+  }
+
+  /* Top Toyota-like emblem */
+  .topbar{
+    position: absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:30;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    backdrop-filter: blur(6px);
+    padding:10px 18px;
+    border-radius:28px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    box-shadow: 0 6px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .emblem{
+    width:56px;
+    height:56px;
+    display:grid;
+    place-items:center;
+  }
+
+  /* Stylized triple-ellipse (inspired, not copied) */
+  .toyota-symbol svg{ width:48px; height:48px; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.6)); }
+  .toyota-text{ font-weight:700; letter-spacing: 1px; color:#fff; font-size:14px; opacity:.95;}
+
+  /* Center main */
+  .stage{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:2;
+    pointer-events:none;
+  }
+
+  .card{
+    width:min(980px,92%);
+    padding:36px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:18px;
+    box-shadow: 0 20px 50px rgba(2,6,23,0.6);
+    text-align:center;
+    pointer-events:auto;
+    position:relative;
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  h1{
+    margin:0 0 8px 0;
+    font-size:26px;
+    line-height:1.05;
+    color:#f0f9ff;
+  }
+  p.lead{
+    margin:0 0 18px 0;
+    opacity:.9;
+    color:#d9f1ff;
+  }
+
+  /* Magical cat & dog */
+  .animals{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    margin-top:16px;
+  }
+  .pet{
+    width:110px;
+    height:110px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:46px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+    position:relative;
+    transform-origin:center;
+    animation: float 4s ease-in-out infinite;
+  }
+  .pet::after{
+    content:"";
+    position:absolute;
+    inset:auto auto -10px 50%;
+    transform:translateX(-50%);
+    width:70%;
+    height:8px;
+    background: radial-gradient(closest-side, rgba(0,0,0,0.35), transparent);
+    filter: blur(10px) saturate(120%);
+    border-radius:50%;
+    opacity:.8;
+  }
+  .pet.cat{ animation-delay:0s; }
+  .pet.dog{ animation-delay:1.2s; }
+
+  @keyframes float{
+    0% { transform: translateY(0) rotateZ(-1deg) }
+    50% { transform: translateY(-10px) rotateZ(1deg) }
+    100% { transform: translateY(0) rotateZ(-1deg) }
+  }
+
+  /* Sparkles around animals */
+  .pet .spark{
+    position:absolute;
+    width:14px;
+    height:14px;
+    border-radius:3px;
+    transform:rotate(45deg);
+    opacity:.9;
+    animation: glint 2.2s infinite;
+    filter: blur(.5px);
+    background: linear-gradient(45deg,#ffdf7b,#ffd166);
+  }
+  .pet .spark.s1{ top:8px; left:8px; animation-delay:0s; }
+  .pet .spark.s2{ top:14px; right:12px; animation-delay:.6s; }
+  .pet .spark.s3{ bottom:12px; left:22px; animation-delay:1.1s; }
+
+  @keyframes glint{
+    0%{opacity:.0; transform:scale(.2) rotate(45deg);}
+    40%{opacity:1; transform:scale(1) rotate(45deg);}
+    100%{opacity:0; transform:scale(.6) rotate(45deg);}
+  }
+
+  /* Meteor */
+  .sky{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:auto;
+  }
+  .meteor{
+    position:absolute;
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff6d1 0%, #ff7b3a 40%, #ff2b2b 100%);
+    box-shadow: 0 0 14px rgba(255,120,60,0.9), 0 0 40px rgba(255,90,60,0.6);
+    transform: translate(-50%, -50%) rotate(-30deg) skewX(-12deg);
+    z-index:12;
+    pointer-events:none;
+    display:none;
+  }
+  .meteor .trail{
+    position:absolute;
+    right:100%;
+    top:50%;
+    transform:translateY(-50%);
+    width:200px;
+    height:6px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,120,60,0.12), rgba(0,0,0,0));
+    filter: blur(8px);
+    transform-origin:right center;
+  }
+
+  /* Impact */
+  .impact{
+    position:absolute;
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(255,210,150,0.12) 0%, rgba(255,120,40,0.04) 35%, transparent 60%);
+    transform:translate(-50%, -50%) scale(0.01);
+    z-index:11;
+    pointer-events:none;
+  }
+  .impact.spark{
+    width:6px;height:6px;border-radius:2px;position:absolute;background: #fff6c6; box-shadow:0 0 8px #fff6c6; opacity:0;
+  }
+
+  /* Bottom kingdom buttons */
+  .kingdom-btn{
+    position: fixed;
+    bottom:18px;
+    padding:12px 18px;
+    border-radius:999px;
+    background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.04);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    z-index:40;
+    backdrop-filter: blur(6px);
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .kingdom-btn.left{ left:18px; }
+  .kingdom-btn.right{ right:18px; }
+
+  .kingdom-btn .badge{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#ffd166,#ffb703); color:#762600; font-weight:800;
+    box-shadow:0 6px 20px rgba(255,150,30,0.14);
+  }
+
+  /* Modal */
+  .modal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:60;
+  }
+  .modal.show{ display:flex; }
+  .modal .pane{
+    width:min(860px,92%);
+    background: linear-gradient(180deg, rgba(8,18,30,0.95), rgba(2,6,23,0.92));
+    border-radius:14px;
+    padding:26px;
+    box-shadow:0 40px 120px rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.03);
+    text-align:left;
+    color:#eafbff;
+  }
+
+  .close{
+    margin-left:auto;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    background:transparent;
+    border:0;
+    color:#bfeee6;
+    cursor:pointer;
+    font-weight:700;
+  }
+
+  footer{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:6px;
+    color:rgba(255,255,255,0.18);
+    font-size:12px;
+    z-index:50;
+  }
+
+  /* Small screens */
+  @media (max-width:520px){
+    .animals{ flex-direction:row; gap:10px; }
+    .pet{ width:86px;height:86px; font-size:34px; }
+    h1{ font-size:20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar" role="banner" aria-label="Top emblem">
+    <div class="emblem toyota-symbol" aria-hidden="true">
+      <!-- Stylized triple ellipse (inspired feel) -->
+      <svg viewBox="0 0 120 120" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#ffd166" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(10,10) scale(.9)">
+          <ellipse cx="50" cy="50" rx="34" ry="20" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/>
+          <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(-18 50 50)"/>
+          <ellipse cx="50" cy="50" rx="21" ry="14" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(18 50 50)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="toyota-text">TOYOTA — blessings & speed</div>
+  </div>
+
+  <div class="stage" role="main">
+    <div class="card" role="region" aria-label="Hoping message">
+      <h1>Hoping Azamat Dzholbunov, Adilet, Ta Tung Dương, Hiệp Hoàng Nghĩa, Kylian Mbappe</h1>
+      <p class="lead">Happier than being born, happier than being alive — may warmth, laughter and wonder find you always. ✨</p>
+
+      <div class="animals" aria-hidden="false">
+        <div class="pet cat" title="Magical Cat">
+          🐱
+          <div class="spark s1"></div>
+          <div class="spark s2"></div>
+          <div class="spark s3"></div>
+        </div>
+        <div class="pet dog" title="Magical Dog">
+          🐶
+          <div class="spark s1"></div>
+          <div class="spark s2"></div>
+          <div class="spark s3"></div>
+        </div>
+      </div>
+
+      <p style="margin-top:16px; opacity:0.85;">Click the sky to call a meteor — it will streak across and create a gentle, magical impact. Or wait; it visits every 9–12 seconds.</p>
+    </div>
+  </div>
+
+  <!-- Sky + meteor -->
+  <div class="sky" id="sky" aria-hidden="false" title="Click the sky to make a meteor!"></div>
+  <div class="meteor" id="meteor">
+    <div class="trail"></div>
+  </div>
+  <div class="impact" id="impact"></div>
+
+  <!-- Kingdom buttons bottom-left & bottom-right -->
+  <button class="kingdom-btn left" id="aliBtn" aria-label="Open Ali Akram's kingdom">
+    <div class="badge">A</div>
+    <div>Ali Akram’s kingdom</div>
+  </button>
+
+  <button class="kingdom-btn right" id="nhiBtn" aria-label="Open Nhi Linh's kingdom">
+    <div class="badge">N</div>
+    <div>Nhi Linh’s kingdom</div>
+  </button>
+
+  <!-- Modal panes -->
+  <div class="modal" id="modalAli" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="pane">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <h2 style="margin:0;">Welcome to Ali Akram’s kingdom 👑</h2>
+        <button class="close" id="closeAli">Close ✕</button>
+      </div>
+      <p style="opacity:0.9; margin-top:12px;">
+        You’ve entered a place of warm lights, swift kindness and playful ideas. The magical cat and dog bow politely. Make a wish — the meteor may listen.
+      </p>
+      <p style="margin-top:8px; opacity:0.85;">(Tip: click the sky or press the meteor button to see a tiny cosmic show.)</p>
+    </div>
+  </div>
+
+  <div class="modal" id="modalNhi" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="pane">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <h2 style="margin:0;">Welcome to Nhi Linh’s kingdom 🌸</h2>
+        <button class="close" id="closeNhi">Close ✕</button>
+      </div>
+      <p style="opacity:0.9; margin-top:12px;">
+        Soft winds, laughter like bells, and a thousand small, generous surprises. The dog wag-wags and sprinkles imaginary stardust.
+      </p>
+      <p style="margin-top:8px; opacity:0.85;">(Tip: press the Toyota emblem to center the view and send a gentle shimmer.)</p>
+    </div>
+  </div>
+
+  <footer>Made with ✨ — magical cat, dog & a friendly meteor</footer>
+
+<script>
+  // Basic helpers and meteor animation
+  const sky = document.getElementById('sky');
+  const meteor = document.getElementById('meteor');
+  const impact = document.getElementById('impact');
+
+  // Show a meteor that travels from random left to right, then impact at ground area (center-lower)
+  function spawnMeteor(options = {}) {
+    const startX = Math.random() * window.innerWidth * 0.6; // start somewhere left-ish
+    const startY = -20 - Math.random() * 100; // above the top
+    const endX = window.innerWidth * (0.15 + Math.random() * 0.7);
+    const endY = window.innerHeight * (0.6 + Math.random() * 0.25);
+
+    meteor.style.display = 'block';
+    meteor.style.left = startX + 'px';
+    meteor.style.top = startY + 'px';
+    meteor.style.transform = 'translate(-50%,-50%) rotate(-25deg)';
+    meteor.style.opacity = '1';
+
+    const duration = options.duration || (1200 + Math.random()*800);
+
+    // animate with JS using requestAnimationFrame
+    const start = performance.now();
+    function frame(now){
+      const t = Math.min(1, (now - start) / duration);
+      // ease (easeOutQuad)
+      const ease = 1 - (1 - t) * (1 - t);
+      const curX = startX + (endX - startX) * ease;
+      const curY = startY + (endY - startY) * ease;
+      meteor.style.left = curX + 'px';
+      meteor.style.top = curY + 'px';
+      meteor.style.transform = 'translate(-50%,-50%) rotate(' + (-25 + ease*20) + 'deg)';
+
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        // impact visual
+        explodeAt(endX, endY);
+        meteor.style.opacity = '0';
+        setTimeout(()=> meteor.style.display='none', 400);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function explodeAt(x, y){
+    impact.style.left = x + 'px';
+    impact.style.top = y + 'px';
+    impact.style.transition = 'transform 420ms cubic-bezier(.2,.9,.2,1), opacity 320ms';
+    impact.style.transform = 'translate(-50%,-50%) scale(1)';
+    impact.style.opacity = '1';
+
+    // small sparks
+    for (let i=0;i<10;i++){
+      const s = document.createElement('div');
+      s.className='impact-spark';
+      s.style.position='absolute';
+      s.style.width='8px';
+      s.style.height='8px';
+      s.style.borderRadius='3px';
+      s.style.background = '#fff6d1';
+      s.style.left = (x + (Math.random()*160-80)) + 'px';
+      s.style.top = (y + (Math.random()*120-60)) + 'px';
+      s.style.opacity = '0';
+      s.style.zIndex = 80;
+      document.body.appendChild(s);
+      const delay = Math.random()*200;
+      setTimeout(()=> {
+        s.style.transition = 'transform 900ms ease-out, opacity 900ms linear';
+        s.style.transform = 'translateY(' + (Math.random()*40-20) + 'px) translateX(' + (Math.random()*80-40) + 'px) scale(' + (0.8 + Math.random()*1.4) + ')';
+        s.style.opacity = '1';
+        setTimeout(()=> {
+          s.style.opacity = '0';
+          setTimeout(()=> document.body.removeChild(s), 900);
+        }, 200);
+      }, delay);
+    }
+
+    // contract back
+    setTimeout(()=> {
+      impact.style.transform = 'translate(-50%,-50%) scale(0.01)';
+      impact.style.opacity = '0';
+    }, 420);
+  }
+
+  // Periodic meteor visitor
+  let periodicTimer = null;
+  function startPeriodicMeteors(){
+    if (periodicTimer) clearInterval(periodicTimer);
+    periodicTimer = setInterval(()=> {
+      spawnMeteor();
+    }, 9000 + Math.random()*3000); // 9-12 sec
+  }
+  startPeriodicMeteors();
+
+  // Click sky to spawn one
+  sky.addEventListener('click', (e) => {
+    spawnMeteor({ duration: 700 + Math.random()*900 });
+  });
+
+  // Kingdom modals
+  const modalAli = document.getElementById('modalAli');
+  const modalNhi = document.getElementById('modalNhi');
+  document.getElementById('aliBtn').addEventListener('click', ()=> {
+    modalAli.classList.add('show'); modalAli.setAttribute('aria-hidden','false');
+  });
+  document.getElementById('nhiBtn').addEventListener('click', ()=> {
+    modalNhi.classList.add('show'); modalNhi.setAttribute('aria-hidden','false');
+  });
+  document.getElementById('closeAli').addEventListener('click', ()=> {
+    modalAli.classList.remove('show'); modalAli.setAttribute('aria-hidden','true');
+  });
+  document.getElementById('closeNhi').addEventListener('click', ()=> {
+    modalNhi.classList.remove('show'); modalNhi.setAttribute('aria-hidden','true');
+  });
+
+  // Toyota emblem click — gentle shimmer
+  document.querySelector('.topbar').addEventListener('click', ()=>{
+    document.querySelector('.card').animate([
+      { filter: 'brightness(1)' },
+      { filter: 'brightness(1.12) drop-shadow(0 10px 40px rgba(255,210,110,0.06))' },
+      { filter: 'brightness(1)' }
+    ], { duration: 700, easing: 'ease-out' });
+    // spawn a small meteor for fun
+    spawnMeteor({ duration: 900 });
+  });
+
+  // Keep body accessible to close modals on Esc
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modalAli.classList.remove('show'); modalNhi.classList.remove('show');
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      spawnMeteor();
+    }
+  });
+
+  // Make sure animations keep working on resize
+  window.addEventListener('resize', ()=> {});
+</script>
+</body>
+</html>
